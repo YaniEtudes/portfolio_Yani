@@ -1,0 +1,4 @@
+node_modules/
+captures/
+package.json
+package-lock.json
