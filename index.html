@@ -148,6 +148,10 @@ h1 span:nth-child(2){animation-delay:.06s}h1 span:nth-child(3){animation-delay:.
 .armes .croquis text{font-size:17px}
 .armes .croquis,.audit .croquis{max-width:none}
 .croquis text{font:500 15px var(--texte);fill:currentColor;stroke:none}
+/* scènes 3D des tuiles : le schéma reste dessous pour le repli */
+.vue{pointer-events:none}
+.vue canvas{position:absolute;inset:0;width:100%;height:100%}
+.vue .nom{position:absolute;left:0;top:0;font-weight:500;line-height:1;white-space:nowrap}
 .croquis .plein{fill:currentColor;stroke:none}.croquis .t{stroke-opacity:.45}
 
 /* fiche projet : panneau qui glisse */
@@ -208,6 +212,9 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
 .frise .cherche h3{font-size:clamp(2rem,3.4vw,3.25rem);line-height:1}
 
 /* compétences : trois présentations pour les mêmes boutons */
+#skills .cadre{position:relative}
+.fond{position:absolute;inset:0 0 auto;height:min(360px,36vw);overflow:hidden;border-radius:inherit;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.fond img{filter:blur(6px) brightness(.22);transform:scale(1.05)}
 .lecture{min-height:200px;margin-top:32px}
 .lecture .gros{font:800 clamp(2rem,3.6vw,3.5rem)/1 var(--titre);letter-spacing:-.03em;max-width:20em}
 .lecture .cat{margin-top:12px;font-weight:500}
@@ -235,6 +242,10 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
 .sport .contexte{margin-top:8px!important}
 .terrains{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin:32px 0}
 .terrains svg{display:block;width:100%;margin-bottom:12px;fill:none;stroke:var(--blanc);stroke-width:1.5}
+/* photo : si elle manque ou ne charge pas, le bloc disparaît et le dessin revient */
+.photo{aspect-ratio:90/56;overflow:hidden;margin-bottom:12px;border-radius:clamp(24px,2.6vw,40px);box-shadow:0 8px 24px rgb(0 0 0/.4)}
+.photo img,.fond img{display:block;width:100%;height:100%;object-fit:cover}
+.terrains .photo+svg{display:none}
 .terrains .t{stroke:#77778A;stroke-width:1}
 .terrains b{display:block;font-weight:500;font-size:1.125rem;line-height:1.4}
 .terrains span{color:var(--gris)}
@@ -273,6 +284,10 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
   .trois-d .scene canvas{display:block}
   .trois-d .initiales{position:absolute;left:0;top:0;width:280px;opacity:0;pointer-events:none}
   .trois-d .initiales:focus-within{opacity:1}
+  .trois-d .vue{position:relative;flex:1 0 clamp(200px,17vw,300px);margin:16px calc(-1*clamp(16px,2vw,32px)) 0}
+  .trois-d .audit .vue,.trois-d .labs .vue{flex-basis:clamp(220px,20vw,360px)}
+  .trois-d .armes .vue{height:clamp(300px,31vw,540px);margin-block:-16px}
+  .trois-d .vue .croquis{display:none}
   .trois-d .groupes{grid-template-columns:2.2fr 1.2fr 1fr 1.2fr 1fr;gap:32px;margin-top:32px}
   .trois-d .groupe ul{display:block}
   .trois-d .groupe[data-c=secu] ul{columns:2;column-gap:24px}
@@ -318,6 +333,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
 }
 /* clavier 2D en liste longue : le texte reste collé en haut pendant qu'on appuie */
 @media(max-width:1099px){
+  html:not(.trois-d) .fond{height:calc(clamp(72px,8vw,128px) + 60px)}
   html:not(.trois-d) .competences{display:contents}
   html:not(.trois-d) .lecture{position:sticky;top:64px;z-index:2;min-height:176px;margin:16px 0 24px;padding:16px 0;background:var(--fond2);font-size:15px;line-height:1.5}
   html:not(.trois-d) .lecture .gros{font-size:1.75rem}
@@ -401,7 +417,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
         <p class="resume">Faire coopérer deux joueurs qui ne sont pas dans la même pièce, dans une ambiance de donjon médiéval. L'un a neuf leviers devant lui, l'autre cherche les indices cachés pour lui dire si chaque levier doit être en haut ou en bas.</p>
         <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
       </div>
-      <svg class="croquis" viewBox="0 0 440 200" role="img" aria-label="Plan de principe : deux joueurs séparés par un mur, l'un avec les leviers, l'autre avec les indices.">
+      <div class="vue" data-scene="armes"><svg class="croquis" viewBox="0 0 440 200" role="img" aria-label="Plan de principe : deux joueurs séparés par un mur, l'un avec les leviers, l'autre avec les indices.">
           <path d="M4 4h432v192H4zM220 4v192" stroke-width="8" stroke-linejoin="miter"/>
           <path class="t" d="M32 56h160M248 56h160" stroke-width="1.5"/>
           <path d="M40 56l10-22M58 56l10 22M76 56l10-22M94 56l10-22M112 56l10 22M130 56l10-22M148 56l10 22M166 56l10 22M184 56l8-22" stroke-width="3"/>
@@ -409,20 +425,20 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
           <circle cx="112" cy="118" r="13"/><circle cx="328" cy="118" r="13"/>
           <path  d="M136 118h168" stroke-dasharray="3 8" stroke-width="3"/>
           <text x="112" y="164" text-anchor="middle">Joueur 1, leviers</text><text x="328" y="164" text-anchor="middle">Joueur 2, indices</text>
-        </svg>
+        </svg></div>
     </article>
 
     <article class="touche tuile audit" data-c="secu">
       <h3><button data-ouvre="f-audit" aria-haspopup="dialog">Audit sécurité SI</button></h3>
         <p class="contexte">Stage au Cabinet FCN, du 20&nbsp;avril au 17&nbsp;août 2026</p>
         <p class="resume">Auditer la DSI d'un cabinet d'expertise comptable, côté comptes, applications et identités.</p>
-      <svg class="croquis" viewBox="0 0 440 132" role="img" aria-label="Schéma de principe : les données RH et les comptes sont croisés pour gérer les identités.">
+      <div class="vue" data-scene="audit"><svg class="croquis" viewBox="0 0 440 132" role="img" aria-label="Schéma de principe : les données RH et les comptes sont croisés pour gérer les identités.">
         <path d="M2 14h148v104H2zM290 14h148v104H290z"/>
         <path class="t" d="M150 40C220 40 220 92 290 92M150 66h140M150 92C220 92 220 40 290 40"/>
         <circle cx="150" cy="40" r="5" class="plein"/><circle cx="150" cy="66" r="5" class="plein"/><circle cx="150" cy="92" r="5" class="plein"/>
         <circle cx="290" cy="40" r="5" class="plein"/><circle cx="290" cy="66" r="5" class="plein"/><circle cx="290" cy="92" r="5" class="plein"/>
         <text x="74" y="71" text-anchor="middle">Données RH</text><text x="366" y="71" text-anchor="middle">Comptes</text>
-      </svg>
+      </svg></div>
       <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
     </article>
 
@@ -430,12 +446,12 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
       <h3><button data-ouvre="f-labs" aria-haspopup="dialog">Labs sécurité réseau</button></h3>
         <p class="contexte">Sept TP de pentest, côté offensif</p>
         <p class="resume">Attaquer des environnements virtualisés, de la reconnaissance jusqu'au pivot vers une autre machine.</p>
-      <svg class="croquis" viewBox="0 0 320 132" role="img" aria-label="Schéma de principe du pivoting SSH : le poste passe par un relais pour atteindre la cible.">
+      <div class="vue" data-scene="labs"><svg class="croquis" viewBox="0 0 320 132" role="img" aria-label="Schéma de principe du pivoting SSH : le poste passe par un relais pour atteindre la cible.">
         <path class="t" d="M220 6v120" stroke-dasharray="4 6"/>
         <path d="M8 34h64v40H8zM128 34h64v40h-64zM248 34h64v40h-64z"/>
         <path  d="M74 54h48m-7-6 7 6-7 6M194 54h48m-7-6 7 6-7 6" stroke-width="2.5"/>
         <text x="40" y="100" text-anchor="middle">Poste</text><text x="160" y="100" text-anchor="middle">Relais SSH</text><text x="280" y="100" text-anchor="middle">Cible</text>
-      </svg>
+      </svg></div>
       <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
     </article>
 
@@ -443,7 +459,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
       <h3><button data-ouvre="f-detection" aria-haspopup="dialog">Détection et analyse</button></h3>
         <p class="contexte">Cours de cybersécurité, côté défensif</p>
         <p class="resume">Reconnaître une attaque à partir des traces qu'elle laisse.</p>
-      
+      <div class="vue" data-scene="detection"></div>
       <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
     </article>
 
@@ -451,7 +467,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
       <h3><button data-ouvre="f-slither" aria-haspopup="dialog">Emoji Slither</button></h3>
         <p class="contexte">SAE S4, équipe de trois</p>
         <p class="resume">Faire tourner un battle royale façon snake, en multijoueur et en temps réel.</p>
-      
+      <div class="vue" data-scene="slither"></div>
       <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
     </article>
 
@@ -459,7 +475,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
       <h3><button data-ouvre="f-conso" aria-haspopup="dialog">my_&#8203;consumption</button></h3>
         <p class="contexte">Application Java</p>
         <p class="resume">Calculer une empreinte carbone, et passer l'architecture de MVC à MVP.</p>
-      
+      <div class="vue" data-scene="conso"></div>
       <p class="ouvre" aria-hidden="true">Ouvrir la fiche <svg class="ico"><use href="#i-droite"/></svg></p>
     </article>
   </div>
@@ -483,7 +499,9 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
   </ol>
 </div></section>
 
-<section id="skills" class="sec alt"><div class="cadre">
+<section id="skills" class="sec alt">
+  <div class="fond"><img src="assets/photos/clavier-800.webp" srcset="assets/photos/clavier-800.webp 800w, assets/photos/clavier-1600.webp 1600w" sizes="400px" width="800" height="800" loading="lazy" alt="Clavier noir avec deux touches orange, posé sur du marbre blanc." onerror="this.parentNode.remove()"></div>
+  <div class="cadre">
   <div class="competences">
   <h2>Compétences</h2>
   <div class="lecture" id="lecture" role="status"><p class="indice">(appuie sur une touche, ici ou sur ton clavier)</p></div>
@@ -559,10 +577,10 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
         <h3>Sport</h3>
         <p class="contexte">La salle d'entraînement</p>
         <ul class="terrains">
-          <li><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 10h88M4 46h88M26 10v36M70 10v36M26 28h44"/><path d="M4 4h88v48H4zM48 1v54"/></svg><b>Tennis</b> <span>7&nbsp;ans</span></li>
-          <li><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 20h88M4 36h88M32 4v16M64 4v16M16 20v16M48 20v16M80 20v16M32 36v16M64 36v16"/><path d="M4 4h88v48H4z"/></svg><b>Judo</b> <span>ceinture marron</span></li>
-          <li><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M48 4v48M4 16h14v24H4M92 16H78v24h14"/><circle class="t" cx="48" cy="28" r="8"/><path d="M4 4h88v48H4z"/></svg><b>Foot</b></li>
-          <li><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 16h88M4 28h88M4 40h88" stroke-dasharray="5 4"/><path d="M4 4h88v48H4z"/></svg><b>Natation</b></li>
+          <li><div class="photo"><img src="assets/photos/tennis-800.webp" srcset="assets/photos/tennis-800.webp 800w, assets/photos/tennis-1600.webp 1600w" sizes="(max-width:699px) 46vw, (max-width:1520px) 23vw, 340px" width="800" height="533" loading="lazy" alt="Vue de haut, une personne en blanc sert sur un court de tennis en terre battue." onerror="this.parentNode.remove()"></div><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 10h88M4 46h88M26 10v36M70 10v36M26 28h44"/><path d="M4 4h88v48H4zM48 1v54"/></svg><b>Tennis</b> <span>7&nbsp;ans</span></li>
+          <li><div class="photo"><img src="assets/photos/judo-800.webp" srcset="assets/photos/judo-800.webp 800w, assets/photos/judo-1600.webp 1600w" sizes="(max-width:699px) 46vw, (max-width:1520px) 23vw, 340px" width="800" height="533" loading="lazy" alt="Gros plan en noir et blanc : deux mains serrent la ceinture d'un kimono blanc." onerror="this.parentNode.remove()"></div><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 20h88M4 36h88M32 4v16M64 4v16M16 20v16M48 20v16M80 20v16M32 36v16M64 36v16"/><path d="M4 4h88v48H4z"/></svg><b>Judo</b> <span>ceinture marron</span></li>
+          <li><div class="photo"><img src="assets/photos/foot-800.webp" srcset="assets/photos/foot-800.webp 800w, assets/photos/foot-1600.webp 1600w" sizes="(max-width:699px) 46vw, (max-width:1520px) 23vw, 340px" width="800" height="533" loading="lazy" alt="Ballon de foot posé sur une ligne jaune de terrain synthétique, avec le bout d'une chaussure à gauche et un but au fond." onerror="this.parentNode.remove()"></div><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M48 4v48M4 16h14v24H4M92 16H78v24h14"/><circle class="t" cx="48" cy="28" r="8"/><path d="M4 4h88v48H4z"/></svg><b>Foot</b></li>
+          <li><div class="photo"><img src="assets/photos/natation-800.webp" srcset="assets/photos/natation-800.webp 800w, assets/photos/natation-1600.webp 1600w" sizes="(max-width:699px) 46vw, (max-width:1520px) 23vw, 340px" width="800" height="533" loading="lazy" alt="Eau turquoise d'une piscine, avec les lignes de nage sombres au fond du bassin." onerror="this.parentNode.remove()"></div><svg viewBox="3 0 90 56" aria-hidden="true"><path class="t" d="M4 16h88M4 28h88M4 40h88" stroke-dasharray="5 4"/><path d="M4 4h88v48H4z"/></svg><b>Natation</b></li>
         </ul>
         <p>Le sport m'a appris à tenir sur la durée, à perdre sans lâcher et à recommencer.</p>
   </article>
@@ -578,7 +596,7 @@ dialog[open] .fiche>div{opacity:1;transform:none;transition-delay:calc(.12s + va
       <a data-lien="github" hidden><svg class="ico" aria-hidden="true"><use href="#i-github"/></svg>GitHub</a>
       <a data-lien="linkedin" hidden><svg class="ico" aria-hidden="true"><use href="#i-linkedin"/></svg>LinkedIn</a>
     </div>
-    <div class="pied"><p>© 2026 Yani Nait Chabane</p><a href="https://github.com/YaniEtudes/portfolio_Yani">Code source du site</a></div>
+    <div class="pied"><p>© 2026 Yani Nait Chabane</p><a href="https://github.com/YaniEtudes/portfolio_Yani">Code source du site</a><p>Photos&nbsp;: Jason Charters, Moises Alex, Nguyen Hung, Stefen Tan et Thomas Park sur Unsplash</p></div>
   </div>
 </footer>
 

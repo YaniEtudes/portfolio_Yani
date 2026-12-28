@@ -13,10 +13,11 @@ const repli = () => {
 async function troisD() {
   if (!html.classList.contains('trois-d')) return;
   try {
-    const { accueil, clavier } = await import('./keys3d.js');
+    const [{ accueil, clavier }, { tuiles }] = await Promise.all([import('./keys3d.js'), import('./tiles3d.js')]);
     if (!html.classList.contains('trois-d')) return; // trop tard, le clavier 2D est déjà affiché
     scenes.push(accueil(document.getElementById('c-accueil'), document.querySelectorAll('.initiales button'), repli));
     scenes.push(clavier(document.getElementById('c-clavier'), document.querySelectorAll('.groupe button'), repli));
+    scenes.push(tuiles(document.querySelectorAll('.vue'), repli));
     html.classList.add('pret');
   } catch (e) {
     console.warn('3D indisponible, clavier 2D affiché', e);
@@ -44,6 +45,10 @@ async function mouvement() {
   const cibles = '.sec h2, .intro, .projets > *, .apropos > div, .frise li, .lecture, .groupes, .hors header p, .hors article, .contact .stage, .mail';
   gsap.utils.toArray(cibles).filter(el => el.getBoundingClientRect().top > innerHeight).forEach(el =>
     gsap.from(el, { y: 64, opacity: 0, duration: .9, ease: 'expo.out', clearProps: 'transform,opacity', scrollTrigger: { trigger: el, start: 'top 92%', once: true } }));
+
+  // photos : léger décalage au scroll, le zoom cache les bords
+  gsap.utils.toArray('.photo img').forEach(el =>
+    gsap.fromTo(el, { scale: 1.1, yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: el.parentNode, scrub: true } }));
 
   // changement de section : cinq touches montent, on saute, elles s'en vont
   const rideau = document.getElementById('rideau'), lames = rideau.children;

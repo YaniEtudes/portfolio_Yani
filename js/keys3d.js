@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 const { damp } = THREE.MathUtils;
-const COULEURS = { secu: '#FF4D3D', reseau: '#3D7BFF', dev: '#FFC53D', outils: '#2FD08A', theorie: '#FF8A3D', noir: '#26262F' };
+export const COULEURS = { secu: '#FF4D3D', reseau: '#3D7BFF', dev: '#FFC53D', outils: '#2FD08A', theorie: '#FF8A3D', noir: '#26262F' };
 const police = document.fonts.load('800 80px "Cabinet Grotesk"').catch(() => {});
 
 // capuchon : une boîte arrondie, un peu plus étroite en haut
@@ -37,23 +37,29 @@ const ecrit = (x, texte, px, y, max = 236) => {
   x.fillText(texte, x.textAlign === 'center' ? 128 : 10, y);
 };
 
-// base commune : rendu, survol, clic, pause hors écran
-function scene(canvas, boutons, perdu, { fov, cadre, image }) {
-  const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+export const matiere = color => new THREE.MeshPhysicalMaterial({ color, roughness: .5, clearcoat: .7, clearcoatRoughness: .16 });
+
+// reflets et lumière, les mêmes pour les touches et les tuiles
+export function decor(rendu) {
   rendu.toneMapping = THREE.NeutralToneMapping;
-  const monde = new THREE.Scene(), camera = new THREE.PerspectiveCamera(fov, 1, .1, 60), groupe = new THREE.Group();
-  monde.add(groupe);
-  const pmrem = new THREE.PMREMGenerator(rendu);
+  const monde = new THREE.Scene(), pmrem = new THREE.PMREMGenerator(rendu);
   monde.environment = pmrem.fromScene(new RoomEnvironment(), .03).texture;
   monde.environmentIntensity = .42;
   pmrem.dispose();
   const lampe = new THREE.DirectionalLight('#fff', 2);
   lampe.position.set(-4, 9, 5);
   monde.add(lampe);
+  return { monde, lampe };
+}
 
-  const matieres = Object.fromEntries(Object.entries(COULEURS).map(([n, c]) =>
-    [n, new THREE.MeshPhysicalMaterial({ color: c, roughness: .5, clearcoat: .7, clearcoatRoughness: .16 })]));
+// base commune : rendu, survol, clic, pause hors écran
+function scene(canvas, boutons, perdu, { fov, cadre, image }) {
+  const rendu = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  rendu.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const { monde, lampe } = decor(rendu), camera = new THREE.PerspectiveCamera(fov, 1, .1, 60), groupe = new THREE.Group();
+  monde.add(groupe);
+
+  const matieres = Object.fromEntries(Object.entries(COULEURS).map(([n, c]) => [n, matiere(c)]));
   const touches = [];
   const ajoute = (forme, couleur, bouton) => {
     const support = new THREE.Group(), corps = new THREE.Mesh(forme, matieres[couleur]);
